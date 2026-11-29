@@ -7,11 +7,12 @@ class Enemy extends Essence {
     return { x, y, frame: `enemy${id}` };
   }
 
-  static generate(scene) {
+  static generate(scene, fires) {
     const { x, y, frame } = Enemy.generateAttributes();
 
     return new Enemy({
       scene, 
+      fires,
       x, 
       y, 
       texture: 'enemy', 
@@ -31,17 +32,18 @@ class Enemy extends Essence {
 
   init(data) {
     super.init(data);
-    
+
     this.setOrigin(data.origin.x, data.origin.y);
-    this.fires = new Fires(this.scene);
+
+    this.fires = data.fires || new Fires(this.scene);
+    this.bullet = data.bullet;
+
     this.timer = this.scene.time.addEvent({
       delay: data.bullet.delay,
       loop: true,
       callback: this.fire,
       callbackScope: this,
     });
-
-    this.bullet = data.bullet;
   }
 
   fire() {

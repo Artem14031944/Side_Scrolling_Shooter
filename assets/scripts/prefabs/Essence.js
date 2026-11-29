@@ -29,6 +29,10 @@ class Essence extends Phaser.GameObjects.Sprite {
     this.body.enable = status;
     this.setVisible(status);
     this.setActive(status);
+
+    if (this.timer) {
+      this.timer.paused = !status;
+    }
   }
 
   move() {
