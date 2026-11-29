@@ -2,19 +2,13 @@ class Fire extends Essence {
   static generate(scene, source) {
     const data = {
       scene,
-      x: source.x + source.width / 2,
+      x: source.x,
       y: source.y,
-      texture: 'fire',
-      velocity: 750,
+      texture: source.bullet.texture,
+      velocity: source.bullet.velocity,
     }
 
     return new Fire(data);
-  }
-
-  init(data) {
-    this.scene.add.existing(this); 
-    this.velocity = data.velocity;
-    this.scene.events.on('update', this.update, this);
   }
 
   isDead() {
