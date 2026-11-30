@@ -21,7 +21,7 @@ class Player extends Enemy {
 
   move() {
     this.body.setVelocity(0);
-
+    
     if (this.scene.cursors.left.isDown) {    
       this.body.setVelocityX(-this.velocity);
     } else if (this.scene.cursors.right.isDown) {
@@ -33,5 +33,11 @@ class Player extends Enemy {
     } else if (this.scene.cursors.down.isDown) {    
       this.body.setVelocityY(this.velocity);
     }
+
+
+    // if (this.body.x > config.width || this.body.y > config.height || 
+    //     this.body.x < 0 || this.body.y < 0) {
+    //   this.body.setVelocity(0);
+    // }
   }
 }

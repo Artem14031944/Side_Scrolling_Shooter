@@ -3,8 +3,13 @@ class StartScene extends Phaser.Scene {
     super('Start');
   }
 
-  create() {
+  create(data) {
     this.createBackground();
+
+    if (data.score !== undefined) {
+      this.createStats(data);
+    }
+
     this.createText();
     this.setEvents();
   }
@@ -25,5 +30,11 @@ class StartScene extends Phaser.Scene {
     this.input.on('pointerdown', () => {
       this.scene.start('Game');
     });
+  }
+
+  createStats(data) {
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0x000000, 0.5);
+    graphics.fillRect(config.width / 2 - 200, config.height / 2 - 200, 400, 400);
   }
 }
