@@ -9,6 +9,9 @@ class PreloadScene extends Phaser.Scene {
     this.load.atlas('boom', 'assets/sprites/boom.png', 'assets/sprites/boom.json');
     this.load.image('fire', 'assets/sprites/fire.png');
     this.load.image('bullet', 'assets/sprites/bullet.png');
+
+    this.load.audio('theme', 'assets/sounds/theme.mp3');
+    this.load.audio('boom', 'assets/sounds/boom.mp3');
   }
   
   create() {

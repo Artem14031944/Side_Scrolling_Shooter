@@ -10,6 +10,10 @@ class GameScene extends Phaser.Scene {
 
   create() {
     this.createBackground();
+
+    if (!this.sounds) {
+      this.createSounds();
+    }
  
     this.player = new Player(this);
     this.enemies = new Enemies(this);
@@ -25,6 +29,15 @@ class GameScene extends Phaser.Scene {
     });
   }
 
+  createSounds() {
+    this.sounds = {
+      boom: this.sound.add('boom', { volume: 0.1 }),
+      theme: this.sound.add('theme', { volume: 0.2, loop: true }),
+    };
+
+    this.sounds.theme.play();
+  }
+
   addOverlap() {
     this.physics.add.overlap(this.player.fires, this.enemies, this.onOverlap, undefined, this);
     this.physics.add.overlap(this.enemies.fires, this.player, this.onOverlap, undefined, this);
@@ -38,6 +51,7 @@ class GameScene extends Phaser.Scene {
       ++this.score;
       this.scoreText.setText(`Score: ${this.score}`);
       Boom.generate(this, enemy.x, enemy.y);
+      this.sounds.boom.play();
     }
 
     source.setAlive(false);
