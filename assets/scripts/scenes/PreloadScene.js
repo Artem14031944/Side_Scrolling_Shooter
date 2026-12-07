@@ -4,6 +4,12 @@ class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
+    this.add.sprite(0, 0, 'bg').setOrigin(0);
+    const loadingBar = new LoadingBar(this);
+    this.preloadAssets();
+  }
+
+  preloadAssets() {
     this.load.atlas('dragon', 'assets/sprites/dragon.png', 'assets/sprites/dragon.json');
     this.load.atlas('enemy', 'assets/sprites/enemy.png', 'assets/sprites/enemy.json');
     this.load.atlas('boom', 'assets/sprites/boom.png', 'assets/sprites/boom.json');
