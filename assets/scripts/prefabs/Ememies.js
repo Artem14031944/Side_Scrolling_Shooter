@@ -4,33 +4,60 @@ class Enemies extends Phaser.Physics.Arcade.Group {
     this.scene = scene;
 
     this.fires = new Fires(this.scene);
-    this.countMax = 10;
+    
+    this.currentWave = 0;
+    this.totalWaves = waves.length;
     this.counterCreated = 0;
-    this.counterKilled = 0;
+    this.waveEnemiesCount = 0;
+    this.waveComplete = false;
+    
+    this.startWave();
+  }
 
+  startWave() {
+    if (this.currentWave >= this.totalWaves) {
+      this.scene.events.emit('all-waves-complete');
+      return;
+    }
+
+    const wave = waves[this.currentWave];
+    this.waveEnemiesCount = wave.count;
+    this.counterCreated = 0;
+    this.waveComplete = false;
 
     this.timer = this.scene.time.addEvent({
-      delay: 1000,
+      delay: wave.delay,
       loop: true,
       callback: this.tick,
       callbackScope: this,
     });
   }
 
+  startNextWave() {
+    this.currentWave++;
+    this.startWave();
+  }
+
   tick() {
-    if (this.counterCreated < this.countMax) {
+    if (this.counterCreated < this.waveEnemiesCount) {
       this.createEnemy();
     } else {
       this.timer.remove();
+      this.waveComplete = true;
     }
   }
 
-  onEnemyKilled() {
-    ++this.counterKilled;    
-
-    if (this.counterKilled >= this.countMax) {
-      this.scene.events.emit('enemies-killed');
+  checkAllEnemiesGone() {
+    if (!this.waveComplete) return false;
+    
+    const children = this.getChildren();
+    for (let i = 0; i < children.length; i++) {
+      if (children[i].active) {
+        return false;
+      }
     }
+    
+    return true;
   }
 
   createEnemy() {
@@ -38,7 +65,6 @@ class Enemies extends Phaser.Physics.Arcade.Group {
 
     if (!enemy) {
       enemy = Enemy.generate(this.scene, this.fires);
-      enemy.on('killed', () => this.onEnemyKilled());
       this.add(enemy);
     } else {
       enemy.reset();
