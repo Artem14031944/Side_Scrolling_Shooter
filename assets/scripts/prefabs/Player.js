@@ -18,7 +18,6 @@ class Player extends Enemy {
       },
     });
 
-
     const frames = this.scene.anims.generateFrameNames('dragon', {
       prefix: 'dragon',
       start: 1,
@@ -35,7 +34,19 @@ class Player extends Enemy {
     this.play('fly');
   }
 
-  move() {
+  isDead() {
+    return false;
+  }
+
+  setAlive(status) {
+    if (!status && this.scene.playerLives > 0) {
+      return;
+    }
+    
+    super.setAlive(status);
+  }
+
+move() {
     this.body.setVelocity(0);
     
     if (this.scene.cursors.left.isDown) {    
@@ -48,6 +59,26 @@ class Player extends Enemy {
       this.body.setVelocityY(-this.velocity);
     } else if (this.scene.cursors.down.isDown) {    
       this.body.setVelocityY(this.velocity);
+    }
+
+    const halfWidth = this.width / 2 + 70;
+    const halfHeight = this.height / 2;
+
+    if (this.x - halfWidth < 0) {
+      this.x = halfWidth;
+      this.body.setVelocityX(0);
+    }
+    if (this.x + halfWidth > config.width) {
+      this.x = config.width - halfWidth;
+      this.body.setVelocityX(0);
+    }
+    if (this.y - halfHeight < 0) {
+      this.y = halfHeight;
+      this.body.setVelocityY(0);
+    }
+    if (this.y + halfHeight > config.height) {
+      this.y = config.height - halfHeight;
+      this.body.setVelocityY(0);
     }
   }
 }

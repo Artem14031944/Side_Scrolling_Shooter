@@ -31,7 +31,7 @@ class GameScene extends Phaser.Scene {
   createText() {
     const styleText = {
       font: '40px CurseCasual',
-      fill: '#ffffff',
+      fill: '#00ff00',
     }
 
     this.scoreText = this.add.text(50, 50, 'Score: 0', styleText);
@@ -44,7 +44,7 @@ class GameScene extends Phaser.Scene {
     
     const bg = this.add.graphics();
     bg.fillStyle(0x000000, 0.7);
-    bg.fillRect(-300, -150, 600, 300);
+    bg.fillRoundedRect(-300, -150, 600, 300);
     
     this.waveTitle = this.add.text(0, -100, '', {
       font: '50px CurseCasual',
@@ -55,34 +55,44 @@ class GameScene extends Phaser.Scene {
       font: '36px CurseCasual',
       fill: '#ffffff',
     }).setOrigin(0.5);
-    
-    this.waveKilledText = this.add.text(0, 30, '', {
-      font: '36px CurseCasual',
+        
+    this.continueText = this.add.text(0, 100, 'Click to continue', {
+      font: '30px CurseCasual',
       fill: '#ffffff',
     }).setOrigin(0.5);
     
-    this.continueText = this.add.text(0, 100, 'Click to continue', {
-      font: '30px CurseCasual',
-      fill: '#00ff00',
-    }).setOrigin(0.5);
-    
-    this.waveStatsContainer.add([bg, this.waveTitle, this.waveScoreText, this.waveKilledText, this.continueText]);
+    this.waveStatsContainer.add([bg, this.waveTitle, this.waveScoreText, this.continueText]);
     this.waveStatsContainer.setVisible(false);
+  }
+
+   clearAllFires() {
+    const playerFires = this.player.fires.getChildren();
+    playerFires.forEach(fire => {
+      if (fire.active) {
+        fire.setAlive(false);
+      }
+    });
+
+    const enemyFires = this.enemies.fires.getChildren();
+    enemyFires.forEach(fire => {
+      if (fire.active) {
+        fire.setAlive(false);
+      }
+    });
   }
 
   showWaveStats() {
     const completedWave = this.enemies.currentWave + 1;
     const waveScore = this.score;
-    const waveKilled = this.enemies.waveEnemiesCount;
-    
+
     this.waveTitle.setText(`Wave ${completedWave} Complete!`);
     this.waveScoreText.setText(`Score: ${waveScore}`);
-    this.waveKilledText.setText(`Enemies Killed: ${waveKilled}`);
-    
+   
     this.waveStatsContainer.setVisible(true);
     this.isPaused = true;
     
     this.physics.pause();
+    this.clearAllFires();
   }
 
   hideWaveStats() {
@@ -135,31 +145,44 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-onEnemyFireHitPlayer(fire, player) {
-  fire.setAlive(false);
-  
-  if (!this.isPlayerInvulnerable) {
-    this.damagePlayer();
-  } else {
+  onEnemyFireHitPlayer(fire, player) {
+    fire.setAlive(false);
+    
+    if (!this.isPlayerInvulnerable) {
+      this.damagePlayer();
+    }
   }
-}
 
-damagePlayer() {
-  this.isPlayerInvulnerable = true;
+  onPlayerHitEnemy(player, enemy) {
+    const x = enemy.x;
+    const y = enemy.y;
   
-  this.playerLives--;
-  
-  this.livesText.setText(`Lives: ${this.playerLives}`);
-  this.playerBlink();
-  
-  if (this.playerLives <= 0) {
-    this.player.setAlive(false);
-  } else {
-    this.time.delayedCall(2000, () => {
-      this.isPlayerInvulnerable = false;
-    });
+    enemy.takeDamage(enemy.hp);
+    Boom.generate(this, x, y);
+    this.sounds.boom.play();
+    
+    if (!this.isPlayerInvulnerable) {
+      this.damagePlayer();
+    }
   }
-}
+
+  damagePlayer() {
+    this.isPlayerInvulnerable = true;
+    
+    this.playerLives--;
+    this.livesText.setText(`Lives: ${this.playerLives}`);
+    
+    this.playerBlink();
+    
+    if (this.playerLives <= 0) {
+      this.player.setAlive(false);
+    } else {
+      const delay = 2000;
+      this.time.delayedCall(delay, () => {
+        this.isPlayerInvulnerable = false;
+      });
+    }
+  }
 
   playerBlink() {
     if (this.playerBlinkTween) {
@@ -179,10 +202,15 @@ damagePlayer() {
     });
   }
 
-  createCompleteEvents() {
-    this.player.once('killed', this.onComplete, this);
-    this.events.once('all-waves-complete', this.onComplete, this);
-  }
+createCompleteEvents() {
+  this.player.once('killed', () => {
+    if (this.playerLives <= 0) {
+      this.onComplete();
+    }
+  }, this);
+  
+  this.events.once('all-waves-complete', this.onComplete, this);
+}
 
   onComplete() {
     this.scene.start('Start', {
