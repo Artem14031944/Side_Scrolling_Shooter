@@ -65,7 +65,7 @@ class GameScene extends Phaser.Scene {
     this.waveStatsContainer.setVisible(false);
   }
 
-   clearAllFires() {
+  clearAllFires() {
     const playerFires = this.player.fires.getChildren();
     playerFires.forEach(fire => {
       if (fire.active) {
@@ -145,18 +145,17 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  onEnemyFireHitPlayer(fire, player) {
+  onEnemyFireHitPlayer(player, fire) {
     fire.setAlive(false);
-    
+
     if (!this.isPlayerInvulnerable) {
       this.damagePlayer();
     }
   }
 
   onPlayerHitEnemy(player, enemy) {
-    const x = enemy.x;
-    const y = enemy.y;
-  
+    const { x, y } = enemy;
+
     enemy.takeDamage(enemy.hp);
     Boom.generate(this, x, y);
     this.sounds.boom.play();
@@ -202,15 +201,15 @@ class GameScene extends Phaser.Scene {
     });
   }
 
-createCompleteEvents() {
-  this.player.once('killed', () => {
-    if (this.playerLives <= 0) {
-      this.onComplete();
-    }
-  }, this);
-  
-  this.events.once('all-waves-complete', this.onComplete, this);
-}
+  createCompleteEvents() {
+    this.player.once('killed', () => {
+      if (this.playerLives <= 0) {
+        this.onComplete();
+      }
+    }, this);
+    
+    this.events.once('all-waves-complete', this.onComplete, this);
+  }
 
   onComplete() {
     this.scene.start('Start', {
