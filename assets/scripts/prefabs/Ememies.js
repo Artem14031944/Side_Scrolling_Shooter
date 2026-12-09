@@ -5,8 +5,8 @@ class Enemies extends Phaser.Physics.Arcade.Group {
 
     this.fires = new Fires(this.scene);
     
-    this.currentWave = 0;
-    this.totalWaves = waves.length;
+    this.currentWave = 1;
+    this.totalWaves = waves.length + 1;
     this.counterCreated = 0;
     this.waveEnemiesCount = 0;
     this.waveComplete = false;
@@ -20,7 +20,7 @@ class Enemies extends Phaser.Physics.Arcade.Group {
       return;
     }
 
-    const wave = waves[this.currentWave];
+    const wave = waves[this.currentWave - 1];
     this.waveEnemiesCount = wave.count;
     this.counterCreated = 0;
     this.waveComplete = false;

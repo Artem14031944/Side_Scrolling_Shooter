@@ -36,15 +36,25 @@ class StartScene extends Phaser.Scene {
     this.add.graphics()
       .fillStyle(0x000000, 0.5)
       .fillRoundedRect(config.width / 2 - 200, config.height / 2 - 200, 400, 400);
-  
-    const textTitle = data.completed ? 'Level completed' : 'Game over';
+
+    const textTitle = data.completed ? 'You Win!' : 'Game Over';
+    const textMessage = data.completed 
+      ? 'Congratulations! You defeated all enemies!' 
+      : 'Better luck next time!';
     const textScore = `Score: ${data.score}`;
+    
     const textStyle = {
       font: '40px CurseCasual',
       fill: '#ffffff',
     };
 
-    this.add.text(config.width / 2, 250, textTitle, textStyle).setOrigin(0.5);
-    this.add.text(config.width / 2, 350, textScore, textStyle).setOrigin(0.5);
+    const messageStyle = {
+      font: '24px CurseCasual',
+      fill: data.completed ? '#00ff00' : '#ff4444',
+    };
+
+    this.add.text(config.width / 2, 220, textTitle, textStyle).setOrigin(0.5);
+    this.add.text(config.width / 2, 290, textMessage, messageStyle).setOrigin(0.5);
+    this.add.text(config.width / 2, 360, textScore, textStyle).setOrigin(0.5);
   }
 }

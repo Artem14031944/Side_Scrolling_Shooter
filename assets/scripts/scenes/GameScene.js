@@ -82,7 +82,7 @@ class GameScene extends Phaser.Scene {
   }
 
   showWaveStats() {
-    const completedWave = this.enemies.currentWave + 1;
+    const completedWave = this.enemies.currentWave;
     const waveScore = this.score;
 
     this.waveTitle.setText(`Wave ${completedWave} Complete!`);
